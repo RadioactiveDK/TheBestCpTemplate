@@ -469,7 +469,7 @@ public:
 
 	pll querySubTreap(int i,int j){
 		auto arr = splitSizeSubTreap(i,j);
-		pll b = {nodes[arr[1]].sm,nodes[arr[1]].mx};
+		pll b = {summ(arr[1]),maxx(arr[1])};
 		mergeSubTreap(arr);
 		return b;
 	}
