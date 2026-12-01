@@ -103,7 +103,7 @@ public:
 	int deleteSubTreap(ll key1,ll key2){
 		auto arr = splitSubTreap(key1,key2);
 		root = merge(arr[0],arr[2]);
-		return root;
+		return arr[1];
 	}
 
 	pll querySubTreap(ll key1,ll key2){
@@ -141,36 +141,24 @@ public:
 	}
 
 	void insertKeyVal(ll key,ll val){
-		Node v;
-		v.key = key;
-		v.sm = v.mx = v.val = val;
-		v.l = v.r = -1;
-		v.sz = 1;
-		v.prio = rng();
-		nodes.PB(v);
-
-		int idx = nodes.size()-1;
-		if(root == -1) {
-			root = idx;
-			return;
+		auto arr = splitSubTreap(key,key);
+		if(arr[1] != -1){
+			Node &v = nodes[arr[1]];
+			v.val += val;
+			v.sm = v.mx = v.val;
 		}
-
-		auto[l,r] = split(root,key);
-		auto[rl,rr] = split(r,key+1);
-		int t = rl;
-		if(t == -1) rl = idx;
-		else{
-			while(size(t) > 1&&nodes[t].prio < nodes[idx].prio){
-				nodes[t].sz++;
-				t = nodes[t].r;
-			}
-			nodes[t].sz++;
-			nodes[idx].r = nodes[t].r;
-			nodes[t].r = idx;
+		else {
+			Node v;
+			v.key = key;
+			v.sm = v.mx = v.val = val;
+			v.l = v.r = -1;
+			v.sz = 1;
+			v.lazy = 0;
+			v.prio = rng();
+			nodes.PB(v);
+			arr[1] = nodes.size()-1;
 		}
-		pull(idx);
-		r = merge(rl,rr);
-		root = merge(l,r);
+		mergeSubTreap(arr);
 	}
 
 };
