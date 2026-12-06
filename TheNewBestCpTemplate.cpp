@@ -74,56 +74,56 @@ typedef tree<ll, null_type, less< ll >, rb_tree_tag,
 // NUMBER CLASSES
 class ModularArithmetic {
 public:
-    ll maxn, mod;
-    vll fac, ifac;
-	
+	ll maxn, mod;
+	vll fac, ifac;
+
 	// Modular multiplication (overflow-safe)
 	ll mul(ll a, ll b) {
-		return (__int128)a * b % mod;
+		return (__int128)a*b%mod;
 	}
 
-    ModularArithmetic(ll maxnum, ll modnum) {
-        maxn = maxnum, mod = modnum;
+	ModularArithmetic(ll maxnum, ll modnum) {
+		maxn = maxnum, mod = modnum;
 
-        fac.assign(maxn+1, 1);
-        for (ll i = 1; i <= maxn; i++) {
-            fac[i] = mul(fac[i-1], i);
-        }
+		fac.assign(maxn+1, 1);
+		for (ll i = 1; i <= maxn; i++) {
+			fac[i] = mul(fac[i-1], i);
+		}
 
-        ifac.assign(maxn+1, 0);
-        ifac[maxn] = invmod(fac[maxn]);
-        for (ll i = maxn; i >= 1; i--) {
-            ifac[i-1] = mul(ifac[i], i);
-        }
-    }
+		ifac.assign(maxn+1, 0);
+		ifac[maxn] = invmod(fac[maxn]);
+		for (ll i = maxn; i >= 1; i--) {
+			ifac[i-1] = mul(ifac[i], i);
+		}
+	}
 
-    // Function to calculate A raised to power B modulo 'mod'
-    ll mpow(ll A, ll B) {
-        ll res = 1;
-        A = A % mod;
+	// Function to calculate A raised to power B modulo 'mod'
+	ll mpow(ll A, ll B) {
+		ll res = 1;
+		A = A%mod;
 
-        while (B) {
-            if (B&1) {
-                res = mul(res, A);
-            }
-            A = mul(A, A);
-            B >>= 1;
-        }
-        return res;
-    }
+		while (B) {
+			if (B&1) {
+				res = mul(res, A);
+			}
+			A = mul(A, A);
+			B >>= 1;
+		}
+		return res;
+	}
 
-    // Function to calculate the inverse modulo of A with respect to 'mod'
-    ll invmod(ll A) {
-        return mpow(A, mod-2);
-    }
+	// Function to calculate the inverse modulo of A with respect to 'mod'
+	ll invmod(ll A) {
+		return mpow(A, mod-2);
+	}
 
-    // Function to calculate the number of ways of choosing R objects out of N objects modulo 'mod'
-    ll nCr(ll N, ll R) {
-        if (N < 0 || R < 0 || N < R) return 0;
-        if (R == 0) return 1;
+	// Function to calculate the number of ways of choosing R objects out of N objects modulo 'mod'
+	ll nCr(ll N, ll R) {
+		if (N < 0||R < 0||N < R)     return 0;
+		if (R == 0) return 1;
 
-        return mul(mul(fac[N], ifac[R]), ifac[N-R]);
-    }
+		return mul(mul(fac[N], ifac[R]), ifac[N-R]);
+	}
 };
 
 
@@ -410,6 +410,24 @@ public:
 		}
 
 		return x;
+	}
+
+	pll findBySum(int x,ll sum){
+
+		while(x != -1){
+			push(x);
+			ll leftSum = summ(nodes[x].l);
+
+			if(sum < leftSum)
+				x = nodes[x].l;
+			else if(sum <= leftSum+nodes[x].val)
+				return {nodes[x].key,sum-leftSum};
+			else {
+				sum -= leftSum+nodes[x].val;
+				x = nodes[x].r;
+			}
+		}
+		return {-1,0};
 	}
 
 	void insertKeyVal(ll key,ll val){
