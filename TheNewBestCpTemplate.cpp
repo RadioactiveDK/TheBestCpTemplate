@@ -575,34 +575,68 @@ public:
 
 class StringAlgos {
 public:
-	// KMP Algorithm: Build the LPS array (Longest Prefix Suffix)
-	vector<ll> buildLPS(const string& pattern) {
-		ll m = pattern.size();
-		vector<ll> lps(m, 0);
-		ll len = 0;     // Length of the previous longest prefix suffix
-		ll i = 1;
-		while (i < m) {
-			if (pattern[i] == pattern[len]) {
-				len++;
-				lps[i] = len;
-				i++;
-			} else {
-				if (len != 0) {
-					len = lps[len-1];
-				} else {
-					lps[i] = 0;
-					i++;
-				}
+	string str;
+	// z(i) is the length of the LCP (longest common prefix) of s and s[i..n−1]
+	vll z_arr;  // z func [ZSearch]
+	// p(i) is the length of the LPS (longest prefix suffix) of s[0..i]
+	vll p_arr;  // prefix func [KMPSearch]
+
+	StringAlgos(string strg, bool buildz = true, bool buildp = true) : str(strg){
+		if(buildz) z_arr = buildZ(str);
+		if(buildp) p_arr = buildP(str);
+	}
+
+	vll buildZ(string s) {
+		ll n = s.size();
+		vll z(n, 0);
+
+		ll L = 0, R = 0;
+		for (ll i = 1; i < n; ++i) {
+			if (i <= R) {
+				z[i] = min(R-i+1, z[i-L]);
+			}
+			while (i+z[i] < n&&s[z[i]] == s[i+z[i]]) {
+				z[i]++;
+			}
+			if (i+z[i]-1 > R) {
+				L = i;
+				R = i+z[i]-1;
 			}
 		}
-		return lps;
+		return z;
 	}
-	// KMP Algorithm: Pattern Searching
-	// TC : O(n+m)
+
+	vll buildP(string s) {
+		ll n = s.size();
+		vll p(n, 0);
+
+		for (ll i = 1, j = 0; i < n; ++i) {
+			while (j > 0&&s[i] != s[j])
+				j = p[j-1];
+
+			if (s[i] == s[j]) j++;
+			p[i] = j;
+		}
+		return p;
+	}
+
+	// Z Algorithm: O(n+m)
+	void ZSearch(const string& text, const string& pattern) {
+		string concat = pattern+"$"+text;
+		vll Z = buildZ(concat);
+		ll m = pattern.size();
+		for (ll i = m+1; i < Z.size(); ++i) {
+			if (Z[i] == m) {
+				cout<<"Pattern found at index "<<i-m-1<<"\n";
+			}
+		}
+	}
+
+	// KMP Algorithm: O(n+m)
 	void KMPSearch(const string& text, const string& pattern) {
 		ll n = text.size();
 		ll m = pattern.size();
-		vector<ll> lps = buildLPS(pattern);
+		vll lps = buildP(pattern);
 		ll i = 0;     // Index for text
 		ll j = 0;     // Index for pattern
 		while (i < n) {
@@ -622,37 +656,7 @@ public:
 			}
 		}
 	}
-	// Z Algorithm: Build the Z array
-	vector<ll> buildZArray(const string& s) {
-		ll n = s.size();
-		vector<ll> Z(n, 0);
-		ll L = 0, R = 0;
-		for (ll i = 1; i < n; ++i) {
-			if (i <= R) {
-				Z[i] = min(R-i+1, Z[i-L]);
-			}
-			while (i+Z[i] < n&&s[Z[i]] == s[i+Z[i]]) {
-				Z[i]++;
-			}
-			if (i+Z[i]-1 > R) {
-				L = i;
-				R = i+Z[i]-1;
-			}
-		}
-		return Z;
-	}
-	// Z Algorithm: Pattern Searching
-	// TC : O(n+m)
-	void ZSearch(const string& text, const string& pattern) {
-		string concat = pattern+"$"+text;
-		vector<ll> Z = buildZArray(concat);
-		ll m = pattern.size();
-		for (ll i = 0; i < Z.size(); ++i) {
-			if (Z[i] == m) {
-				cout<<"Pattern found at index "<<i-m-1<<"\n";
-			}
-		}
-	}
+
 };
 
 
