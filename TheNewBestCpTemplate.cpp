@@ -74,50 +74,56 @@ typedef tree<ll, null_type, less< ll >, rb_tree_tag,
 // NUMBER CLASSES
 class ModularArithmetic {
 public:
-	ll maxn, mod;
-	vll fac, ifac;
-
-	// Class constructor to initialise the factorials and inverse factorials
-	ModularArithmetic(ll maxnum, ll modnum) {
-		maxn = maxnum, mod = modnum;
-
-		fac.assign(maxn+1, 1);
-		for (ll i = 1; i <= maxn; i++) {
-			fac[i] = (fac[i-1]*i)%mod;
-		}
-
-		ifac.assign(maxn+1, 0);
-		ifac[maxn] = invmod(fac[maxn]);
-		for (ll i = maxn; i >= 1; i--) {
-			ifac[i-1] = (ifac[i]*i)%mod;
-		}
+    ll maxn, mod;
+    vll fac, ifac;
+	
+	// Modular multiplication (overflow-safe)
+	ll mul(ll a, ll b) {
+		return (__int128)a * b % mod;
 	}
 
-	// Function to calculate A raised to power B modulo 'mod'
-	ll mpow(ll A, ll B) {
-		ll res = 1;
-		A = A%mod;
-		while (B) {
-			if (B&1) {
-				res = (res*A)%mod;
-			}
-			A = (A*A)%mod;
-			B >>= 1;
-		}
-		return res;
-	}
+    ModularArithmetic(ll maxnum, ll modnum) {
+        maxn = maxnum, mod = modnum;
 
-	// Function to calculate the inverse modulo of A with respect to 'mod'
-	ll invmod(ll A) {
-		return mpow(A, mod-2);
-	}
+        fac.assign(maxn+1, 1);
+        for (ll i = 1; i <= maxn; i++) {
+            fac[i] = mul(fac[i-1], i);
+        }
 
-	// Function to calculate the number of ways of choosing R objects out of N objects modulo 'mod'
-	ll nCr(ll N, ll R) {
-		if (N < 0||R < 0||N < R) return 0;
-		if (R == 0) return 1;
-		return (fac[N]*ifac[R]%mod*ifac[N-R]%mod)%mod;
-	}
+        ifac.assign(maxn+1, 0);
+        ifac[maxn] = invmod(fac[maxn]);
+        for (ll i = maxn; i >= 1; i--) {
+            ifac[i-1] = mul(ifac[i], i);
+        }
+    }
+
+    // Function to calculate A raised to power B modulo 'mod'
+    ll mpow(ll A, ll B) {
+        ll res = 1;
+        A = A % mod;
+
+        while (B) {
+            if (B&1) {
+                res = mul(res, A);
+            }
+            A = mul(A, A);
+            B >>= 1;
+        }
+        return res;
+    }
+
+    // Function to calculate the inverse modulo of A with respect to 'mod'
+    ll invmod(ll A) {
+        return mpow(A, mod-2);
+    }
+
+    // Function to calculate the number of ways of choosing R objects out of N objects modulo 'mod'
+    ll nCr(ll N, ll R) {
+        if (N < 0 || R < 0 || N < R) return 0;
+        if (R == 0) return 1;
+
+        return mul(mul(fac[N], ifac[R]), ifac[N-R]);
+    }
 };
 
 
