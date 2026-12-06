@@ -276,6 +276,59 @@ public:
 	}
 };
 
+class ModularArithmetic {
+public:
+	ll maxn, mod;
+
+	vll fac, inv;
+
+	// Class constructor to initialise the factorials and inverse factorials
+	ModularArithmetic(ll N, ll M) {
+		maxn = N, mod = M;
+
+		fac.assign(maxn+1, 1);
+		for (ll i = 1; i <= maxn; i++) {
+			fac[i] = (fac[i-1]*i)%mod;
+		}
+
+		inv.assign(maxn+1, 0);
+		inv[maxn] = invmod(fac[maxn]);
+		for (ll i = maxn; i >= 1; i--) {
+			inv[i-1] = (inv[i]*i)%mod;
+		}
+	}
+
+	// Function to calculate A raised to power B modulo 'mod'
+	ll mpow(ll A, ll B) {
+		ll res = 1;
+		A = A%mod;
+		while (B) {
+			if (B&1) {
+				res = (res*A)%mod;
+			}
+			A = (A*A)%mod;
+			B >>= 1;
+		}
+		return res;
+	}
+
+	// Function to calculate the inverse modulo of A with respect to 'mod'
+	ll invmod(ll A) {
+		return mpow(A, mod-2);
+	}
+
+	// Function to calculate the number of ways of choosing R objects out of N objects modulo 'mod'
+	ll nCr(ll N, ll R) {
+		if (N < 0||R < 0||N < R) {
+			return 0;
+		}
+		if (R == 0) {
+			return 1;
+		}
+		return (fac[N]*inv[R]%mod*inv[N-R]%mod)%mod;
+	}
+};
+
 // ---------------------------------------------------------------------------------
 
 class DSU {
@@ -410,58 +463,6 @@ public:
 	}
 };
 
-class ModularArithmetic {
-public:
-	ll maxn, mod;
-
-	vll fac, inv;
-
-	// Class constructor to initialise the factorials and inverse factorials
-	ModularArithmetic(ll N, ll M) {
-		maxn = N, mod = M;
-
-		fac.assign(maxn+1, 1);
-		for (ll i = 1; i <= maxn; i++) {
-			fac[i] = (fac[i-1]*i)%mod;
-		}
-
-		inv.assign(maxn+1, 0);
-		inv[maxn] = invmod(fac[maxn]);
-		for (ll i = maxn; i >= 1; i--) {
-			inv[i-1] = (inv[i]*i)%mod;
-		}
-	}
-
-	// Function to calculate A raised to power B modulo 'mod'
-	ll mpow(ll A, ll B) {
-		ll res = 1;
-		A = A%mod;
-		while (B) {
-			if (B&1) {
-				res = (res*A)%mod;
-			}
-			A = (A*A)%mod;
-			B >>= 1;
-		}
-		return res;
-	}
-
-	// Function to calculate the inverse modulo of A with respect to 'mod'
-	ll invmod(ll A) {
-		return mpow(A, mod-2);
-	}
-
-	// Function to calculate the number of ways of choosing R objects out of N objects modulo 'mod'
-	ll nCr(ll N, ll R) {
-		if (N < 0||R < 0||N < R) {
-			return 0;
-		}
-		if (R == 0) {
-			return 1;
-		}
-		return (fac[N]*inv[R]%mod*inv[N-R]%mod)%mod;
-	}
-};
 
 class NumTheory {
 public:
