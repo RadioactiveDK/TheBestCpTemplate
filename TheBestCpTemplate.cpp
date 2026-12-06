@@ -194,6 +194,88 @@ public:
 	}
 };
 
+class StringAlgos {
+public:
+	// KMP Algorithm: Build the LPS array (Longest Prefix Suffix)
+	vector<ll> buildLPS(const string& pattern) {
+		ll m = pattern.size();
+		vector<ll> lps(m, 0);
+		ll len = 0;     // Length of the previous longest prefix suffix
+		ll i = 1;
+		while (i < m) {
+			if (pattern[i] == pattern[len]) {
+				len++;
+				lps[i] = len;
+				i++;
+			} else {
+				if (len != 0) {
+					len = lps[len-1];
+				} else {
+					lps[i] = 0;
+					i++;
+				}
+			}
+		}
+		return lps;
+	}
+	// KMP Algorithm: Pattern Searching
+	// TC : O(n+m)
+	void KMPSearch(const string& text, const string& pattern) {
+		ll n = text.size();
+		ll m = pattern.size();
+		vector<ll> lps = buildLPS(pattern);
+		ll i = 0;     // Index for text
+		ll j = 0;     // Index for pattern
+		while (i < n) {
+			if (pattern[j] == text[i]) {
+				i++;
+				j++;
+			}
+			if (j == m) {
+				cout<<"Pattern found at index "<<i-j<<"\n";
+				j = lps[j-1];
+			} else if (i < n&&pattern[j] != text[i]) {
+				if (j != 0) {
+					j = lps[j-1];
+				} else {
+					i++;
+				}
+			}
+		}
+	}
+	// Z Algorithm: Build the Z array
+	vector<ll> buildZArray(const string& s) {
+		ll n = s.size();
+		vector<ll> Z(n, 0);
+		ll L = 0, R = 0;
+		for (ll i = 1; i < n; ++i) {
+			if (i <= R) {
+				Z[i] = min(R-i+1, Z[i-L]);
+			}
+			while (i+Z[i] < n&&s[Z[i]] == s[i+Z[i]]) {
+				Z[i]++;
+			}
+			if (i+Z[i]-1 > R) {
+				L = i;
+				R = i+Z[i]-1;
+			}
+		}
+		return Z;
+	}
+	// Z Algorithm: Pattern Searching
+	// TC : O(n+m)
+	void ZSearch(const string& text, const string& pattern) {
+		string concat = pattern+"$"+text;
+		vector<ll> Z = buildZArray(concat);
+		ll m = pattern.size();
+		for (ll i = 0; i < Z.size(); ++i) {
+			if (Z[i] == m) {
+				cout<<"Pattern found at index "<<i-m-1<<"\n";
+			}
+		}
+	}
+};
+
 // ---------------------------------------------------------------------------------
 
 class DSU {
@@ -420,92 +502,14 @@ public:
 	}
 };
 
-class StringAlgos {
-public:
-	// KMP Algorithm: Build the LPS array (Longest Prefix Suffix)
-	vector<ll> buildLPS(const string& pattern) {
-		ll m = pattern.size();
-		vector<ll> lps(m, 0);
-		ll len = 0;     // Length of the previous longest prefix suffix
-		ll i = 1;
-		while (i < m) {
-			if (pattern[i] == pattern[len]) {
-				len++;
-				lps[i] = len;
-				i++;
-			} else {
-				if (len != 0) {
-					len = lps[len-1];
-				} else {
-					lps[i] = 0;
-					i++;
-				}
-			}
-		}
-		return lps;
-	}
-	// KMP Algorithm: Pattern Searching
-	// TC : O(n+m)
-	void KMPSearch(const string& text, const string& pattern) {
-		ll n = text.size();
-		ll m = pattern.size();
-		vector<ll> lps = buildLPS(pattern);
-		ll i = 0;     // Index for text
-		ll j = 0;     // Index for pattern
-		while (i < n) {
-			if (pattern[j] == text[i]) {
-				i++;
-				j++;
-			}
-			if (j == m) {
-				cout<<"Pattern found at index "<<i-j<<"\n";
-				j = lps[j-1];
-			} else if (i < n&&pattern[j] != text[i]) {
-				if (j != 0) {
-					j = lps[j-1];
-				} else {
-					i++;
-				}
-			}
-		}
-	}
-	// Z Algorithm: Build the Z array
-	vector<ll> buildZArray(const string& s) {
-		ll n = s.size();
-		vector<ll> Z(n, 0);
-		ll L = 0, R = 0;
-		for (ll i = 1; i < n; ++i) {
-			if (i <= R) {
-				Z[i] = min(R-i+1, Z[i-L]);
-			}
-			while (i+Z[i] < n&&s[Z[i]] == s[i+Z[i]]) {
-				Z[i]++;
-			}
-			if (i+Z[i]-1 > R) {
-				L = i;
-				R = i+Z[i]-1;
-			}
-		}
-		return Z;
-	}
-	// Z Algorithm: Pattern Searching
-	// TC : O(n+m)
-	void ZSearch(const string& text, const string& pattern) {
-		string concat = pattern+"$"+text;
-		vector<ll> Z = buildZArray(concat);
-		ll m = pattern.size();
-		for (ll i = 0; i < Z.size(); ++i) {
-			if (Z[i] == m) {
-				cout<<"Pattern found at index "<<i-m-1<<"\n";
-			}
-		}
-	}
-};
+
+
+
+
 
 void solve(){
 	// code
 }
-
 int main(){
 	// to make input output more efficient
 	ios::sync_with_stdio(0);
