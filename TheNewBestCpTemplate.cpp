@@ -72,6 +72,54 @@ typedef tree<ll, null_type, less< ll >, rb_tree_tag,
 #define Y imag()
 
 // ARRAY CLASSES
+class SAQ { // Static Array Queries
+public:
+	ll n;
+	vector<vll> minTable, maxTable;
+	vll logValues;
+
+	void make_prefix_array(vll &v, vll::iterator pre){
+		partial_sum(all(v),pre);
+	}
+
+	void fill_sparse_table(vll &arr){
+		n = arr.size();
+		ll maxLog = std::log2(n)+1;
+
+		minTable.resize(n, vll(maxLog));
+		maxTable.resize(n, vll(maxLog));
+		logValues.resize(n+1);
+
+		// Precompute logarithms for each length
+		for (int i = 2; i <= n; ++i)
+			logValues[i] = logValues[i/2]+1;
+
+		// Initialize the first column of minTable and maxTable with array values
+		for (int i = 0; i < n; ++i) {
+			minTable[i][0] = arr[i];
+			maxTable[i][0] = arr[i];
+		}
+
+		// Build the sparse table
+		for (int j = 1; (1<<j) <= n; ++j) {
+			for (int i = 0; i+(1<<j) <= n; ++i) {
+				minTable[i][j] = min(minTable[i][j-1], minTable[i+(1<<(j-1))][j-1]);
+				maxTable[i][j] = max(maxTable[i][j-1], maxTable[i+(1<<(j-1))][j-1]);
+			}
+		}
+	}
+
+	ll rangeMinQuery(ll L, ll R) {
+		ll j = logValues[R-L+1];
+		return min(minTable[L][j], minTable[R-(1<<j)+1][j]);
+	}
+
+	ll rangeMaxQuery(ll L, ll R) {
+		ll j = logValues[R-L+1];
+		return max(maxTable[L][j], maxTable[R-(1<<j)+1][j]);
+	}
+};
+
 class FenwickTree { // Binary Index Tree
 public:
 	vll FenwickTreeArr;
@@ -644,6 +692,7 @@ public:
 	}
 };
 
+// DISJOINT SET CLASS
 class DSU {
 public:
 	vll parent, size;
@@ -755,6 +804,65 @@ public:
 
 };
 
+class Trie {
+public:
+	vector<vector<ll> > trie;
+	ll A; // alphabet size with 'a' as 0 idx and A+1 index for flag
+
+	void make_node(){
+		trie.PB(vll(A+1));
+	}
+
+	Trie(ll n){
+		A = n;
+		make_node();
+	}
+
+	void insert(string s){
+		ll idx = 0;
+		FOR(i,0,s.size()){
+			if(trie[idx][s[i]-'a'] == 0) {
+				make_node();
+				trie[idx][s[i]-'a'] = trie.size()-1;
+			}
+			idx = trie[idx][s[i]-'a'];
+		}
+		trie[idx][A]++;
+	}
+
+	bool is_present(string s){
+		ll idx = 0;
+		FOR(i,0,s.size()){
+			idx = trie[idx][s[i]-'a'];
+			if(idx == 0) return false;
+		}
+		return trie[idx][A] > 0;
+	}
+
+	void remove_one(string s){
+		ll idx = 0;
+		FOR(i,0,s.size()){
+			idx = trie[idx][s[i]-'a'];
+		}
+		trie[idx][A]--;
+	}
+
+	void remove_all(string s){
+		ll idx = 0;
+		FOR(i,0,s.size()){
+			idx = trie[idx][s[i]-'a'];
+		}
+		trie[idx][A] = 0;
+	}
+
+	void display(ll idx, string s){
+		FOR(i,0,trie[idx][A]) cout<<s<<" ";
+		FOR(i,0,A){
+			if(trie[idx][i] != 0) display(trie[idx][i],s+(char)('a'+i));
+		}
+	}
+
+};
 
 void solve(){
 	// code
