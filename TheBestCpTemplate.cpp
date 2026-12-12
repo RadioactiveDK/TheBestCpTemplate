@@ -879,24 +879,29 @@ public:
 
 class RollingHash {
 public:
-	ll prime = MOD;
-	ModularArithmetic ma;
+	ll prime1 = MOD;
+	ll prime2 = MOD+2;
+	ModularArithmetic ma1,ma2;
 
-	RollingHash(ll maxnum)
-		: ma(maxnum, MOD, (ll)(rng()%(MOD-256)+257),
-		     false, false, true) {
+	RollingHash(ll maxnum) :
+		ma1(maxnum, prime1, rng()%(prime1-256)+257,
+		    false, false, true),
+		ma2(maxnum, prime2, rng()%(prime2-256)+257,
+		    false, false, true) {
 	}
 
 	ll getVal(char c){
-		return c-'a'+1;
+		return c-'A'+1;
 	}
 
-	ll calculateHash(string s){
-		ll h = 0;
+	pll calculateHash(string s){
+		ll h1 = 0,h2 = 0;
 		FOR(i,0,s.size()){
-			h = (h+ma.mul(getVal(s[i]), ma.pow[s.size()-1-i]))%prime;
+			ll p = s.size()-1-i;
+			h1 = (h1+ma1.mul(getVal(s[i]), ma1.pow[p]))%prime1;
+			h2 = (h2+ma2.mul(getVal(s[i]), ma2.pow[p]))%prime2;
 		}
-		return h;
+		return {h1,h2};
 	}
 };
 
