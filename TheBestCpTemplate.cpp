@@ -882,8 +882,9 @@ public:
 	ll prime = MOD;
 	ModularArithmetic ma;
 
-	RollingHash(ll maxnum) {
-		ma = ModularArithmetic(maxnum, prime, rng()%prime, false, false, true);
+	RollingHash(ll maxnum)
+		: ma(maxnum, MOD, (ll)(rng()%(MOD-256)+257),
+		     false, false, true) {
 	}
 
 	ll getVal(char c){
@@ -897,7 +898,7 @@ public:
 		}
 		return h;
 	}
-}
+};
 
 
 
