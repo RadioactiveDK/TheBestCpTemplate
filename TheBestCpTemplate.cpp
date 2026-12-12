@@ -643,25 +643,36 @@ public:
 class ModularArithmetic {
 public:
 	ll maxn, mod;
-	vll fac, ifac;
+	vll pow, fac, ifac;
 
 	// Modular multiplication (overflow-safe)
 	ll mul(ll a, ll b) {
 		return (__int128)a*b%mod;
 	}
 
-	ModularArithmetic(ll maxnum, ll modnum) {
+	ModularArithmetic(ll maxnum, ll modnum, ll a = 0, bool build_fac = true, bool build_ifac = true, bool build_pow = false) {
 		maxn = maxnum, mod = modnum;
 
-		fac.assign(maxn+1, 1);
-		for (ll i = 1; i <= maxn; i++) {
-			fac[i] = mul(fac[i-1], i);
+		if(build_pow){
+			pow.assign(maxn+1, 1);
+			for (ll i = 1; i <= maxn; i++) {
+				pow[i] = mul(pow[i-1], a);
+			}
 		}
 
-		ifac.assign(maxn+1, 0);
-		ifac[maxn] = invmod(fac[maxn]);
-		for (ll i = maxn; i >= 1; i--) {
-			ifac[i-1] = mul(ifac[i], i);
+		if(build_fac){
+			fac.assign(maxn+1, 1);
+			for (ll i = 1; i <= maxn; i++) {
+				fac[i] = mul(fac[i-1], i);
+			}
+		}
+
+		if(build_ifac){
+			ifac.assign(maxn+1, 0);
+			ifac[maxn] = invmod(fac[maxn]);
+			for (ll i = maxn; i >= 1; i--) {
+				ifac[i-1] = mul(ifac[i], i);
+			}
 		}
 	}
 
@@ -720,7 +731,7 @@ public:
 };
 
 // STRING CLASS
-class StringAlgos {
+class StringMatchingAlgos {
 public:
 	string str;
 	// z(i) is the length of the LCP (longest common prefix) of s and s[i..n−1]
@@ -728,7 +739,7 @@ public:
 	// p(i) is the length of the LPS (longest prefix suffix) of s[0..i]
 	vll p_arr;  // prefix func [KMPSearch]
 
-	StringAlgos(string strg, bool buildz = true, bool buildp = true) : str(strg){
+	StringMatchingAlgos(string strg, bool buildz = true, bool buildp = true) : str(strg){
 		if(buildz) z_arr = buildZ(str);
 		if(buildp) p_arr = buildP(str);
 	}
@@ -866,6 +877,31 @@ public:
 
 };
 
+class RollingHash {
+public:
+	ll prime = MOD;
+	ModularArithmetic ma;
+
+	RollingHash(ll maxnum) {
+		ma = ModularArithmetic(maxnum, prime, rng()%prime, false, false, true);
+	}
+
+	ll getVal(char c){
+		return c-'a'+1;
+	}
+
+	ll calculateHash(string s){
+		ll h = 0;
+		FOR(i,0,s.size()){
+			h = (h+ma.mul(getVal(s[i]), ma.pow[s.size()-1-i]))%prime;
+		}
+		return h;
+	}
+}
+
+
+
+// CODE
 void solve(){
 	// code
 }
