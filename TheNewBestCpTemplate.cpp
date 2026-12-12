@@ -71,62 +71,6 @@ typedef tree<ll, null_type, less< ll >, rb_tree_tag,
 #define X real()
 #define Y imag()
 
-// NUMBER CLASSES
-class ModularArithmetic {
-public:
-	ll maxn, mod;
-	vll fac, ifac;
-
-	// Modular multiplication (overflow-safe)
-	ll mul(ll a, ll b) {
-		return (__int128)a*b%mod;
-	}
-
-	ModularArithmetic(ll maxnum, ll modnum) {
-		maxn = maxnum, mod = modnum;
-
-		fac.assign(maxn+1, 1);
-		for (ll i = 1; i <= maxn; i++) {
-			fac[i] = mul(fac[i-1], i);
-		}
-
-		ifac.assign(maxn+1, 0);
-		ifac[maxn] = invmod(fac[maxn]);
-		for (ll i = maxn; i >= 1; i--) {
-			ifac[i-1] = mul(ifac[i], i);
-		}
-	}
-
-	// Function to calculate A raised to power B modulo 'mod'
-	ll mpow(ll A, ll B) {
-		ll res = 1;
-		A = A%mod;
-
-		while (B) {
-			if (B&1) {
-				res = mul(res, A);
-			}
-			A = mul(A, A);
-			B >>= 1;
-		}
-		return res;
-	}
-
-	// Function to calculate the inverse modulo of A with respect to 'mod'
-	ll invmod(ll A) {
-		return mpow(A, mod-2);
-	}
-
-	// Function to calculate the number of ways of choosing R objects out of N objects modulo 'mod'
-	ll nCr(ll N, ll R) {
-		if (N < 0||R < 0||N < R)     return 0;
-		if (R == 0) return 1;
-
-		return mul(mul(fac[N], ifac[R]), ifac[N-R]);
-	}
-};
-
-
 // ARRAY CLASSES
 class FenwickTree { // Binary Index Tree
 public:
@@ -642,6 +586,85 @@ public:
 			push(x);
 		}
 		return order+size(nodes[x].l);
+	}
+};
+
+// NUMBER CLASSES
+class ModularArithmetic {
+public:
+	ll maxn, mod;
+	vll fac, ifac;
+
+	// Modular multiplication (overflow-safe)
+	ll mul(ll a, ll b) {
+		return (__int128)a*b%mod;
+	}
+
+	ModularArithmetic(ll maxnum, ll modnum) {
+		maxn = maxnum, mod = modnum;
+
+		fac.assign(maxn+1, 1);
+		for (ll i = 1; i <= maxn; i++) {
+			fac[i] = mul(fac[i-1], i);
+		}
+
+		ifac.assign(maxn+1, 0);
+		ifac[maxn] = invmod(fac[maxn]);
+		for (ll i = maxn; i >= 1; i--) {
+			ifac[i-1] = mul(ifac[i], i);
+		}
+	}
+
+	// Function to calculate A raised to power B modulo 'mod'
+	ll mpow(ll A, ll B) {
+		ll res = 1;
+		A = A%mod;
+
+		while (B) {
+			if (B&1) {
+				res = mul(res, A);
+			}
+			A = mul(A, A);
+			B >>= 1;
+		}
+		return res;
+	}
+
+	// Function to calculate the inverse modulo of A with respect to 'mod'
+	ll invmod(ll A) {
+		return mpow(A, mod-2);
+	}
+
+	// Function to calculate the number of ways of choosing R objects out of N objects modulo 'mod'
+	ll nCr(ll N, ll R) {
+		if (N < 0||R < 0||N < R)     return 0;
+		if (R == 0) return 1;
+
+		return mul(mul(fac[N], ifac[R]), ifac[N-R]);
+	}
+};
+
+class DSU {
+public:
+	vll parent, size;
+
+	DSU(ll n){
+		size = vll(n,1);
+		parent = vll(n);
+		FOR(i,0,n) parent[i] = i;
+	}
+
+	ll find(ll x){
+		while(x != parent[x]) x = parent[x];
+		return x;
+	}
+
+	void unite(ll a, ll b){
+		a = find(a);
+		b = find(b);
+		if(size[a] < size[b]) swap(a,b);
+		size[a] += size[b];
+		parent[b] = a;
 	}
 };
 

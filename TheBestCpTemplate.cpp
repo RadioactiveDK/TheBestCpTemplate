@@ -78,8 +78,31 @@ typedef tree<ll, null_type, less< ll >, rb_tree_tag,
 // ---------------------------------------------------------------------------------
 // DONE
 
-// Binary Indexed Tree 1-indexed
-class BIT {
+class DSU {
+public:
+	vll parent, size;
+
+	DSU(ll n){
+		size = vll(n,1);
+		parent = vll(n);
+		FOR(i,0,n) parent[i] = i;
+	}
+
+	ll find(ll x){
+		while(x != parent[x]) x = parent[x];
+		return x;
+	}
+
+	void unite(ll a, ll b){
+		a = find(a);
+		b = find(b);
+		if(size[a] < size[b]) swap(a,b);
+		size[a] += size[b];
+		parent[b] = a;
+	}
+};
+
+class BIT { // Binary Indexed Tree 1-indexed
 public:
 	vll bit;
 	ll n;
@@ -330,30 +353,6 @@ public:
 };
 
 // ---------------------------------------------------------------------------------
-
-class DSU {
-public:
-	vll parent, size;
-
-	DSU(ll n){
-		size = vll(n,1);
-		parent = vll(n);
-		FOR(i,0,n) parent[i] = i;
-	}
-
-	ll find(ll x){
-		while(x != parent[x]) x = parent[x];
-		return x;
-	}
-
-	void unite(ll a, ll b){
-		a = find(a);
-		b = find(b);
-		if(size[a] < size[b]) swap(a,b);
-		size[a] += size[b];
-		parent[b] = a;
-	}
-};
 
 class TRIE {
 public:
