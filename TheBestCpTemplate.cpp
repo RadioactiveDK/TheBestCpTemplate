@@ -819,17 +819,16 @@ public:
 
 class Trie {
 public:
-	vector<vector<ll> > trie;
+	vector<vll> trie;
 	ll A; // alphabet size with 'a' as 0 idx and A+1 index for flag
 
 	int getIdx(char c){
 		return c-'a';
 	}
-	
+
 	char getChr(int idx){
 		return 'a'+idx;
 	}
-
 
 	void make_node(){
 		trie.PB(vll(A+1));
@@ -884,6 +883,48 @@ public:
 		}
 	}
 
+};
+
+class AhoCorasick {
+public:
+	Trie t;
+	ll state;
+
+	AhoCorasick(ll sz,vector<string> v) : t(sz){
+		FOR(i,0,v.size()) t.insert (v[i]);
+		finalize();
+	}
+
+	void finalize() {
+		queue<array<ll,4> > q;
+		q.push({0,0,0,0});
+
+		while(size(q)) {
+			auto [v,p,plink,pch] = q.front();
+			q.pop();
+
+			ll link = p == 0 ? 0 : t.trie[plink][pch];
+
+			if(p != 0)
+				t.trie[v][t.A] += t.trie[link][t.A];
+
+			FOR(c,0,t.A) {
+				if(!t.trie[v][c])
+					t.trie[v][c] = t.trie[link][c];
+				else
+					q.push({t.trie[v][c],v,link,c});
+			}
+		}
+	}
+
+	void reset(){
+		state = 0;
+	}
+
+	int parse(char c){
+		state = t.trie[state][t.getIdx(c)];
+		return t.trie[state][t.A];
+	}
 };
 
 class RollingHash {
