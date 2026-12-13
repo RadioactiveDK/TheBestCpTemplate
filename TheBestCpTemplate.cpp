@@ -822,6 +822,15 @@ public:
 	vector<vector<ll> > trie;
 	ll A; // alphabet size with 'a' as 0 idx and A+1 index for flag
 
+	int getIdx(char c){
+		return c-'a';
+	}
+	
+	char getChr(int idx){
+		return 'a'+idx;
+	}
+
+
 	void make_node(){
 		trie.PB(vll(A+1));
 	}
@@ -834,11 +843,11 @@ public:
 	void insert(string s){
 		ll idx = 0;
 		FOR(i,0,s.size()){
-			if(trie[idx][s[i]-'a'] == 0) {
+			if(trie[idx][getIdx(s[i])] == 0) {
 				make_node();
-				trie[idx][s[i]-'a'] = trie.size()-1;
+				trie[idx][getIdx(s[i])] = trie.size()-1;
 			}
-			idx = trie[idx][s[i]-'a'];
+			idx = trie[idx][getIdx(s[i])];
 		}
 		trie[idx][A]++;
 	}
@@ -846,7 +855,7 @@ public:
 	bool is_present(string s){
 		ll idx = 0;
 		FOR(i,0,s.size()){
-			idx = trie[idx][s[i]-'a'];
+			idx = trie[idx][getIdx(s[i])];
 			if(idx == 0) return false;
 		}
 		return trie[idx][A] > 0;
@@ -855,7 +864,7 @@ public:
 	void remove_one(string s){
 		ll idx = 0;
 		FOR(i,0,s.size()){
-			idx = trie[idx][s[i]-'a'];
+			idx = trie[idx][getIdx(s[i])];
 		}
 		trie[idx][A]--;
 	}
@@ -863,7 +872,7 @@ public:
 	void remove_all(string s){
 		ll idx = 0;
 		FOR(i,0,s.size()){
-			idx = trie[idx][s[i]-'a'];
+			idx = trie[idx][getIdx(s[i])];
 		}
 		trie[idx][A] = 0;
 	}
