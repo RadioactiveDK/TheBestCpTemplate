@@ -13,10 +13,23 @@ typedef pair< ll, ll > pll;
 typedef vector< pll > vpll;
 
 typedef set< ll > setll;
+typedef unordered_set< ll > usetll;
 typedef multiset< ll > msetll;
 
 typedef map< ll, ll > mapll;
+typedef unordered_map< ll, ll > umapll;
 typedef map< string, ll > mapsll;
+
+struct PairHash {
+    size_t operator()(const pll& p) const {
+        size_t h1 = hash<ll>{}(p.first);
+        size_t h2 = hash<ll>{}(p.second);
+
+        return h1 ^ (h2 + 0x9e3779b97f4a7c15ULL
+                     + (h1 << 6) + (h1 >> 2));
+    }
+};
+typedef unordered_map<pll, ll, PairHash> umap_pll;
 
 typedef priority_queue< ll > pqmax;
 typedef priority_queue<ll, vll, greater< ll > > pqmin;
