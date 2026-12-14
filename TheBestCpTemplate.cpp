@@ -933,11 +933,26 @@ public:
 	ll prime2 = MOD+2;
 	ModularArithmetic ma1,ma2;
 
-	RollingHash(ll maxnum) :
+	string str;
+	vpll pre;
+
+	RollingHash(ll maxnum, string s = "", bool buildPref = false) :
 		ma1(maxnum, prime1, rng()%(prime1-256)+257,
 		    false, false, true),
 		ma2(maxnum, prime2, rng()%(prime2-256)+257,
 		    false, false, true) {
+		str = s;
+		if(buildPref) buildPrefixHash(str);
+	}
+
+	void buildPrefixHash(string s){
+		pre.assign(s.size(),{0,0});
+		ll h1 = 0,h2 = 0;
+		FOR(i,0,s.size()){
+			h1 = (getVal(s[i])+ma1.mul(h1, ma1.pow[1]))%prime1;
+			h2 = (getVal(s[i])+ma2.mul(h2, ma2.pow[1]))%prime2;
+			pre[i] = {h1,h2};
+		}
 	}
 
 	ll getVal(char c){
@@ -952,6 +967,17 @@ public:
 			h2 = (h2+ma2.mul(getVal(s[i]), ma2.pow[p]))%prime2;
 		}
 		return {h1,h2};
+	}
+
+	pll calculateHashFromPre(ll i, ll j){
+		auto [aj,bj] = pre[j];
+		auto [ai,bi] = (i > 0)?pre[i-1] : make_pair(0LL,0LL);
+		ll fai = ma1.pow[j-i+1];
+		ll fbi = ma2.pow[j-i+1];
+		ll h1 = (aj-ma1.mul(ai, fai)+prime1)%prime1;
+		ll h2 = (bj-ma2.mul(bi, fbi)+prime2)%prime2;
+
+		return {h1, h2};
 	}
 };
 
