@@ -999,8 +999,54 @@ public:
 	vll eulerTour, first, last, depth, eulerDepth;
 	SAQ saq;
 
-	TreesWithEulerTour(vector<vll> &adj, ll root) : adj(adj), root(root) {
-		n = adj.size();
+	TreesWithEulerTour(vector<vll> &adj, ll root) : adj(adj), root(root), n(adj.size()){
+		first.assign(n,-1);
+		last.assign(n,-1);
+		depth.assign(n,-1);
+
+		fillEulerDFS(root);
+
+		eulerDepth.resize(eulerTour.size());
+
+		FOR(i,0,eulerTour.size())
+		eulerDepth[i] = depth[eulerTour[i]];
+
+		saq.fill_sparse_table(eulerDepth);
+	}
+
+	void fillEulerDFS(ll node, ll p = -1, ll d = 0){
+		depth[node] = d;
+		first[node] = last[node] = eulerTour.size();
+		eulerTour.PB(node);
+		for(auto x:adj[node]) if (x != p) {
+				fillEulerDFS(x,node,d+1);
+				last[node] = eulerTour.size();
+				eulerTour.PB(node);
+			}
+	}
+
+	ll getLCA(ll u, ll v) {
+		ll L = min(first[u], first[v]);
+		ll R = max(first[u], first[v]);
+
+		auto [mn, idx] = saq.rangeMinQuery(L, R);
+		return eulerTour[idx];
+	}
+
+	ll getDist(ll u, ll v){
+		ll lca = getLCA(u,v);
+		return depth[u]+depth[v]-2*depth[lca];
+	}
+};
+
+class TreesWithBinaryLifting {
+public:
+	ll n, root;
+	vector<vll> &adj;
+	vll eulerTour, first, last, depth, eulerDepth;
+	SAQ saq;
+
+	TreesWithBinaryLifting(vector<vll> &adj, ll root) : adj(adj), root(root), n(adj.size()) {
 		first.assign(n,-1);
 		last.assign(n,-1);
 		depth.assign(n,-1);
