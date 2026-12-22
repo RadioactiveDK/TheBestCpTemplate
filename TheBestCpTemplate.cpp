@@ -92,15 +92,15 @@ mt19937 rng(67);
 class SAQ { // Static Array Queries
 public:
 	ll n;
-	vector<vll> minTable, maxTable;
+	vector<vpll> minTable, maxTable;
 	vll logValues;
 
 	void fill_sparse_table(vll &arr){
 		n = arr.size();
 		ll maxLog = std::log2(n)+1;
 
-		minTable.resize(n, vll(maxLog));
-		maxTable.resize(n, vll(maxLog));
+		minTable.resize(n, vpll(maxLog));
+		maxTable.resize(n, vpll(maxLog));
 		logValues.resize(n+1);
 
 		// Precompute logarithms for each length
@@ -109,27 +109,27 @@ public:
 
 		// Initialize the first column of minTable and maxTable with array values
 		for (int i = 0; i < n; ++i) {
-			minTable[i][0] = arr[i];
-			maxTable[i][0] = arr[i];
+			minTable[i][0] = {arr[i],i};
+			maxTable[i][0] = {arr[i],i};
 		}
 
 		// Build the sparse table
-		for (int j = 1; (1<<j) <= n; ++j) {
-			for (int i = 0; i+(1<<j) <= n; ++i) {
-				minTable[i][j] = min(minTable[i][j-1], minTable[i+(1<<(j-1))][j-1]);
-				maxTable[i][j] = max(maxTable[i][j-1], maxTable[i+(1<<(j-1))][j-1]);
+		for (int j = 1; (1LL<<j) <= n; ++j) {
+			for (int i = 0; i+(1LL<<j) <= n; ++i) {
+				minTable[i][j] = min(minTable[i][j-1], minTable[i+(1LL<<(j-1))][j-1]);
+				maxTable[i][j] = max(maxTable[i][j-1], maxTable[i+(1LL<<(j-1))][j-1]);
 			}
 		}
 	}
 
-	ll rangeMinQuery(ll L, ll R) {
+	pll rangeMinQuery(ll L, ll R) {
 		ll j = logValues[R-L+1];
-		return min(minTable[L][j], minTable[R-(1<<j)+1][j]);
+		return min(minTable[L][j], minTable[R-(1LL<<j)+1][j]);
 	}
 
-	ll rangeMaxQuery(ll L, ll R) {
+	pll rangeMaxQuery(ll L, ll R) {
 		ll j = logValues[R-L+1];
-		return max(maxTable[L][j], maxTable[R-(1<<j)+1][j]);
+		return max(maxTable[L][j], maxTable[R-(1LL<<j)+1][j]);
 	}
 };
 
@@ -996,7 +996,7 @@ class TreesWithEulerTour {
 public:
 	ll n, root;
 	vector<vll> &adj;
-	vll eulerTour, first, last, depth;
+	vll eulerTour, first, last, depth, eulerDepth;
 	SAQ saq;
 
 	TreesWithEulerTour(vector<vll> &adj, ll root) : adj(adj), root(root) {
@@ -1006,6 +1006,13 @@ public:
 		depth.assign(n,-1);
 
 		fillEulerDFS(root);
+
+		eulerDepth.resize(eulerTour.size());
+
+		FOR(i,0,eulerTour.size())
+		eulerDepth[i] = depth[eulerTour[i]];
+
+		saq.fill_sparse_table(eulerDepth);
 	}
 
 	void fillEulerDFS(ll node, ll p = -1, ll d = 0){
@@ -1019,7 +1026,18 @@ public:
 			}
 	}
 
+	ll getLCA(ll u, ll v) {
+		ll L = min(first[u], first[v]);
+		ll R = max(first[u], first[v]);
 
+		auto [mn, idx] = saq.rangeMinQuery(L, R);
+		return eulerTour[idx];
+	}
+
+	ll getDist(ll u, ll v){
+		ll lca = getLCA(u,v);
+		return depth[u]+depth[v]-2*depth[lca];
+	}
 };
 
 // CODE
