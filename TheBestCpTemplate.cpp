@@ -21,13 +21,13 @@ typedef unordered_map< ll, ll > umapll;
 typedef map< string, ll > mapsll;
 
 struct PairHash {
-    size_t operator()(const pll& p) const {
-        size_t h1 = hash<ll>{}(p.first);
-        size_t h2 = hash<ll>{}(p.second);
+	size_t operator()(const pll& p) const {
+		size_t h1 = hash<ll>{}(p.first);
+		size_t h2 = hash<ll>{}(p.second);
 
-        return h1 ^ (h2 + 0x9e3779b97f4a7c15ULL
-                     + (h1 << 6) + (h1 >> 2));
-    }
+		return h1^(h2+0x9e3779b97f4a7c15ULL
+		           +(h1<<6)+(h1>>2));
+	}
 };
 typedef unordered_map<pll, ll, PairHash> umap_pll;
 
@@ -79,6 +79,7 @@ typedef tree<ll, null_type, less< ll >, rb_tree_tag,
 // funcitons
 #define SORT(v) sort(v.begin(), v.end())
 #define REV(v) reverse(v.begin(), v.end())
+#define MAKE_PREFIX_ARRAY(v, pre) partial_sum(all(v), pre.begin())
 
 // complex
 #define X real()
@@ -93,10 +94,6 @@ public:
 	ll n;
 	vector<vll> minTable, maxTable;
 	vll logValues;
-
-	void make_prefix_array(vll &v, vll::iterator pre){
-		partial_sum(all(v),pre);
-	}
 
 	void fill_sparse_table(vll &arr){
 		n = arr.size();
@@ -994,7 +991,36 @@ public:
 	}
 };
 
+// TREES
+class TreesWithEulerTour {
+public:
+	ll n, root;
+	vector<vll> &adj;
+	vll eulerTour, first, last, depth;
+	SAQ saq;
 
+	TreesWithEulerTour(vector<vll> &adj, ll root) : adj(adj), root(root) {
+		n = adj.size();
+		first.assign(n,-1);
+		last.assign(n,-1);
+		depth.assign(n,-1);
+
+		fillEulerDFS(root);
+	}
+
+	void fillEulerDFS(ll node, ll p = -1, ll d = 0){
+		depth[node] = d;
+		first[node] = last[node] = eulerTour.size();
+		eulerTour.PB(node);
+		for(auto x:adj[node]) if (x != p) {
+				fillEulerDFS(x,node,d+1);
+				last[node] = eulerTour.size();
+				eulerTour.PB(node);
+			}
+	}
+
+
+};
 
 // CODE
 void solve(){
