@@ -1037,14 +1037,17 @@ public:
 		ll lca = getLCA(u,v);
 		return depth[u]+depth[v]-2*depth[lca];
 	}
+
+	bool isAncestorOf(ll u, ll v){
+		return (first[u] <= first[v])&&(first[v] <= last[u]);
+	}
 };
 
 class TreesWithBinaryLifting {
 public:
 	ll n, root;
 	vector<vll> &adj;
-	vll eulerTour, first, last, depth, eulerDepth;
-	SAQ saq;
+	vll depth;
 
 	vll &values;
 	vector<vll> up, mn;
@@ -1052,17 +1055,11 @@ public:
 
 	TreesWithBinaryLifting(vector<vll> &adj, ll root, vll &values) : adj(adj), root(root), n(adj.size()), values(values){
 		LOG = ceil(log2(n))+1;
-		first.assign(n,-1);
-		last.assign(n,-1);
 		depth.assign(n,-1);
 		up.assign(n, vll(LOG,-1));
 		mn.assign(n, vll(LOG, LLONG_MAX));
 
 		fillUsingDFS(root);
-
-		eulerDepth.resize(eulerTour.size());
-		FOR(i,0,eulerTour.size()) eulerDepth[i] = depth[eulerTour[i]];
-		saq.fill_sparse_table(eulerDepth);
 	}
 
 	void fillUsingDFS(ll node, ll p = -1, ll d = 0){
@@ -1083,30 +1080,35 @@ public:
 			}
 		}
 
-		first[node] = last[node] = eulerTour.size();
-		eulerTour.PB(node);
 		for(auto x:adj[node]) if (x != p) {
 				fillUsingDFS(x,node,d+1);
-				last[node] = eulerTour.size();
-				eulerTour.PB(node);
 			}
 	}
 
 	ll getLCA(ll u, ll v) {
-		ll L = min(first[u], first[v]);
-		ll R = max(first[u], first[v]);
+		if (depth[u] < depth[v]) swap(u, v);
 
-		auto [mn, idx] = saq.rangeMinQuery(L, R);
-		return eulerTour[idx];
+		ll diff = depth[u]-depth[v];
+
+		for(ll j = LOG-1; j >= 0; j--) {
+			if (diff&(1LL<<j)) {
+				u = up[u][j];
+			}
+		}
+		if(u == v) return u;
+
+		for (int j = LOG-1; j >= 0; j--) {
+			if (up[u][j] != up[v][j]) {
+				u = up[u][j];
+				v = up[v][j];
+			}
+		}
+		return up[u][0];
 	}
 
 	ll getDist(ll u, ll v){
 		ll lca = getLCA(u,v);
 		return depth[u]+depth[v]-2*depth[lca];
-	}
-
-	bool isAncestorOf(ll u, ll v){
-		return (first[u] <= first[v])&&(first[v] <= last[u]);
 	}
 
 	ll getMinUp(ll u, ll k) {
