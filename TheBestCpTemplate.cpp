@@ -85,6 +85,9 @@ typedef tree<ll, null_type, less< ll >, rb_tree_tag,
 #define X real()
 #define Y imag()
 
+// aviod flush
+#define endl '\n'
+
 // random number generator
 mt19937 rng(67);
 
