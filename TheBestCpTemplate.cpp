@@ -56,7 +56,7 @@ typedef tree<ll, null_type, less< ll >, rb_tree_tag,
 #define PI (3.141592653589)
 #define FOR(i,a,b) for(ll i = a; i < b; i++)
 #define NESFOR(x,y) for(long long i = 0; i < x; i++) for(long long j = 0; j < y; j++)
-#define GETLINE(str) getline(cin, s)
+#define GETLINE(s) getline(cin, s)
 
 // pair
 #define F first
