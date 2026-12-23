@@ -1046,27 +1046,47 @@ public:
 	vll eulerTour, first, last, depth, eulerDepth;
 	SAQ saq;
 
-	TreesWithBinaryLifting(vector<vll> &adj, ll root) : adj(adj), root(root), n(adj.size()) {
+	vll &values;
+	vector<vll> up, mn;
+	ll LOG;
+
+	TreesWithBinaryLifting(vector<vll> &adj, ll root, vll &values) : adj(adj), root(root), n(adj.size()), values(values){
+		LOG = ceil(log2(n))+1;
 		first.assign(n,-1);
 		last.assign(n,-1);
 		depth.assign(n,-1);
+		up.assign(n, vll(LOG,-1));
+		mn.assign(n, vll(LOG, LLONG_MAX));
 
-		fillEulerDFS(root);
+		fillUsingDFS(root);
 
 		eulerDepth.resize(eulerTour.size());
-
-		FOR(i,0,eulerTour.size())
-		eulerDepth[i] = depth[eulerTour[i]];
-
+		FOR(i,0,eulerTour.size()) eulerDepth[i] = depth[eulerTour[i]];
 		saq.fill_sparse_table(eulerDepth);
 	}
 
-	void fillEulerDFS(ll node, ll p = -1, ll d = 0){
+	void fillUsingDFS(ll node, ll p = -1, ll d = 0){
 		depth[node] = d;
+		up[node][0] = p;
+		mn[node][0] = values[node];
+
+		FOR(j,1,LOG){
+			ll mid = up[node][j-1];
+
+			if (mid == -1) {
+				up[node][j] = -1;
+				mn[node][j] = mn[node][j-1];
+			}
+			else {
+				up[node][j] = up[mid][j-1];
+				mn[node][j] = min(mn[node][j-1], mn[mid][j-1]);
+			}
+		}
+
 		first[node] = last[node] = eulerTour.size();
 		eulerTour.PB(node);
 		for(auto x:adj[node]) if (x != p) {
-				fillEulerDFS(x,node,d+1);
+				fillUsingDFS(x,node,d+1);
 				last[node] = eulerTour.size();
 				eulerTour.PB(node);
 			}
@@ -1084,6 +1104,34 @@ public:
 		ll lca = getLCA(u,v);
 		return depth[u]+depth[v]-2*depth[lca];
 	}
+
+	bool isAncestorOf(ll u, ll v){
+		return (first[u] <= first[v])&&(first[v] <= last[u]);
+	}
+
+	ll getMinUp(ll u, ll k) {
+		ll ans = LLONG_MAX;
+
+		for (int j = LOG-1; j >= 0; j--) {
+			if (k&(1LL<<j)) {
+				ans = min(ans,mn[u][j]);
+				u = up[u][j];
+			}
+		}
+
+		return ans;
+	}
+
+	ll getMinPath(ll u, ll v) {
+		ll lca = getLCA(u,v);
+
+		ll ans = values[lca];
+		ans = min(ans,getMinUp(u,depth[u]-depth[lca]));
+		ans = min(ans,getMinUp(v,depth[v]-depth[lca]));
+
+		return ans;
+	}
+
 };
 
 // CODE
